@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Callbreak Scorekeeper</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --line: #30435d;
+            --text: #eef4ff;
+            --muted: #a8b6ca;
+            --green: #45d6a1;
+            --red: #ff788b;
+            --gold: #f2c56b
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 15% 0, #1b3a5c, #080f1b 60%);
+            color: var(--text);
+            font: 15px system-ui, Arial, sans-serif;
+            min-height: 100vh
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 24px 15px 50px
+        }
+
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #25b393, #157a64);
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            box-shadow: 0 6px 18px #1d9d8055
+        }
+
+        .kicker {
+            font-size: 11px;
+            color: var(--green);
+            letter-spacing: 2px;
+            font-weight: 800
+        }
+
+        .title {
+            font-size: 25px;
+            font-weight: 850
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .pill {
+            border: 1px solid var(--line);
+            border-radius: 30px;
+            padding: 7px 12px;
+            color: var(--muted);
+            font-size: 12px;
+            background: #0e1a2b
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #172840, #111c2d);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 12px 35px #0003
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin: 0 0 5px
+        }
+
+        .help {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 16px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px
+        }
+
+        .field label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            background: #091525;
+            border: 1px solid #3b506c;
+            border-radius: 10px;
+            color: var(--text);
+            font: inherit;
+            min-width: 0
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #45d6a155;
+            border-color: var(--green)
+        }
+
+        input:disabled {
+            background: #161f2d;
+            color: #8995a7;
+            border: 1px dashed #3a465a;
+            cursor: not-allowed;
+            -webkit-text-fill-color: #8995a7
+        }
+
+        .btn {
+            padding: 11px 15px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            font-weight: 750;
+            cursor: pointer;
+            margin: 12px 7px 0 0;
+            transition: transform .12s, filter .12s
+        }
+
+        .btn:hover:not(:disabled) {
+            filter: brightness(1.1)
+        }
+
+        .btn:active {
+            transform: scale(.97)
+        }
+
+        .btn:focus-visible {
+            outline: 2px solid #fff8
+        }
+
+        .primary {
+            background: var(--green);
+            color: #06251b
+        }
+
+        .secondary {
+            background: #263a55;
+            color: var(--text);
+            border-color: #405673
+        }
+
+        .danger {
+            background: #4a2937;
+            color: #ffc2cc;
+            border-color: #713c50
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px
+        }
+
+        .player {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #0e1a2b;
+            position: relative
+        }
+
+        .player.lead {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 1px #f2c56b44, 0 6px 20px #f2c56b14
+        }
+
+        .tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 11px;
+            color: #2b1f05;
+            background: var(--gold);
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-weight: 800
+        }
+
+        .player-name {
+            font-weight: 750;
+            overflow-wrap: anywhere;
+            padding-right: 60px
+        }
+
+        .score {
+            font-size: 27px;
+            font-weight: 850;
+            margin-top: 5px
+        }
+
+        .positive {
+            color: var(--green)
+        }
+
+        .negative {
+            color: var(--red)
+        }
+
+        .entry {
+            padding: 13px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #0e1a2b
+        }
+
+        .entry strong {
+            display: block;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere
+        }
+
+        .entry label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px
+        }
+
+        .locked {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a2331;
+            color: #8995a7;
+            border: 1px dashed #3a465a;
+            border-radius: 9px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            font-size: 12px
+        }
+
+        .locked b {
+            font-size: 15px;
+            color: #a3aebf
+        }
+
+        .steps {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 0 0 16px
+        }
+
+        .step {
+            flex: 1;
+            min-width: 86px;
+            padding: 7px 8px;
+            border-radius: 9px;
+            background: #0e1a2b;
+            border: 1px solid var(--line);
+            color: #7d8aa0;
+            font-size: 12px;
+            text-align: center
+        }
+
+        .step.done {
+            color: var(--green);
+            border-color: #2a6b58;
+            background: #102a27
+        }
+
+        .step.active {
+            color: #06251b;
+            background: var(--green);
+            border-color: var(--green);
+            font-weight: 800
+        }
+
+        .notice {
+            padding: 11px 13px;
+            border-radius: 10px;
+            background: #1c344c;
+            color: #c9dcf2;
+            font-size: 13px;
+            margin-top: 14px
+        }
+
+        .error {
+            background: #482735;
+            color: #ffc1cb
+        }
+
+        .success {
+            background: #12392e;
+            color: #a6f2d4
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 520px;
+            font-size: 13px
+        }
+
+        th,
+        td {
+            padding: 11px 9px;
+            border-bottom: 1px solid var(--line);
+            text-align: center
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left
+        }
+
+        th {
+            color: var(--muted)
+        }
+
+        tr.rhead td {
+            background: #16263c;
+            border-top: 2px solid #3b506c
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .rowhead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .setup-options {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin: 15px 0
+        }
+
+        .player-setup {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
+            gap: 9px;
+            align-items: end;
+            padding: 12px;
+            background: #0e1a2b;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin-bottom: 8px
+        }
+
+        .player-setup .field {
+            min-width: 0
+        }
+
+        .dz {
+            border-color: #713c50;
+            background: linear-gradient(145deg, #2a1823, #17141f)
+        }
+
+        .dz summary {
+            cursor: pointer;
+            font-weight: 800;
+            color: #ffc2cc;
+            font-size: 16px
+        }
+
+        .dz .inner {
+            margin-top: 14px
+        }
+
+        .dz h3 {
+            font-size: 14px;
+            margin: 14px 0 8px;
+            color: #ffc2cc
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        footer {
+            text-align: center;
+            color: #8191a8;
+            font-size: 11px;
+            margin-top: 25px
+        }
+
+        @media(max-width:650px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .panel {
+                padding: 15px
+            }
+
+            .title {
+                font-size: 21px
+            }
+
+            .pill {
+                display: none
+            }
+
+            .setup-options {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:360px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .player-setup {
+                grid-template-columns: 1fr 100px
+            }
+        }
+
+        :root {
+            --line: #2b5a4c;
+            --green: #4fe0ae;
+            --gold: #f2c56b
+        }
+
+        body {
+            background: radial-gradient(120% 80% at 50% -10%, #17604a 0, #0b2f27 45%, #050f0c 100%) fixed
+        }
+
+        .title,
+        .panel h2 {
+            font-family: Georgia, "Iowan Old Style", serif;
+            letter-spacing: .2px
+        }
+
+        .panel h2 {
+            font-size: 20px
+        }
+
+        .logo {
+            background: linear-gradient(145deg, #f6d58a, #c9953a);
+            color: #2b1f05;
+            box-shadow: 0 6px 20px #c9953a55
+        }
+
+        .pill {
+            background: #0b1f1a;
+            border-color: var(--line);
+            color: #bfe9d8
+        }
+
+        .panel {
+            background: rgba(9, 27, 22, .78);
+            backdrop-filter: blur(6px);
+            border-color: var(--line);
+            border-radius: 20px;
+            box-shadow: 0 14px 40px #0006
+        }
+
+        .player,
+        .entry,
+        .player-setup {
+            background: #0b1f1a;
+            border-color: var(--line)
+        }
+
+        .player {
+            overflow: hidden;
+            transition: transform .15s, border-color .15s
+        }
+
+        .player:hover {
+            transform: translateY(-2px)
+        }
+
+        .player::after {
+            content: "♠";
+            position: absolute;
+            right: 12px;
+            bottom: 2px;
+            font-size: 44px;
+            opacity: .07
+        }
+
+        .score {
+            font-family: Georgia, serif
+        }
+
+        input,
+        select {
+            background: #06150f;
+            border-color: #2f6454
+        }
+
+        .entry input {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px
+        }
+
+        .primary {
+            background: linear-gradient(#63e6b8, #35c28f);
+            box-shadow: 0 4px 14px #35c28f44
+        }
+
+        .secondary {
+            background: #17372e;
+            border-color: #2f6454
+        }
+
+        .step {
+            background: #0b1f1a;
+            transition: background .2s
+        }
+
+        .step.active {
+            box-shadow: 0 0 0 3px #4fe0ae33
+        }
+
+        .step.done {
+            background: #0f3027
+        }
+
+        th,
+        td {
+            border-color: #21443a
+        }
+
+        tr.rhead td {
+            background: #12362d;
+            border-top: 2px solid #2f6454
+        }
+
+        tbody tr:not(.rhead):hover td {
+            background: #0d2a23
+        }
+
+        .dz {
+            background: linear-gradient(145deg, #2d1520, #160c12);
+            border-color: #713c50
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translate(-50%, 30px);
+            background: #12392e;
+            color: #b8f5dd;
+            border: 1px solid #2a6b58;
+            padding: 11px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s;
+            z-index: 20;
+            max-width: 90vw
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .toast.err {
+            background: #482735;
+            color: #ffc1cb;
+            border-color: #713c50
+        }
+
+        .flash {
+            animation: fl 1.3s ease-out
+        }
+
+        @keyframes fl {
+            0% {
+                box-shadow: 0 0 0 0 #4fe0aecc
+            }
+
+            100% {
+                box-shadow: 0 0 0 22px #4fe0ae00
+            }
+        }
+
+        .armed {
+            background: #b3263f !important;
+            color: #fff !important;
+            animation: pl .7s infinite alternate
+        }
+
+        @keyframes pl {
+            to {
+                box-shadow: 0 0 0 6px #ff788b44
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important
+            }
+        }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0
+        }
+
+        .bg i {
+            position: absolute;
+            bottom: -70px;
+            font-style: normal;
+            font-size: 46px;
+            opacity: .08;
+            animation: rise linear infinite
+        }
+
+        .bg i:nth-child(1) {
+            left: 5%;
+            animation-duration: 18s
+        }
+
+        .bg i:nth-child(2) {
+            left: 20%;
+            animation-duration: 26s;
+            animation-delay: -9s;
+            color: #ff788b
+        }
+
+        .bg i:nth-child(3) {
+            left: 36%;
+            animation-duration: 21s;
+            animation-delay: -4s
+        }
+
+        .bg i:nth-child(4) {
+            left: 52%;
+            animation-duration: 29s;
+            animation-delay: -14s;
+            color: #ff788b
+        }
+
+        .bg i:nth-child(5) {
+            left: 67%;
+            animation-duration: 23s;
+            animation-delay: -7s
+        }
+
+        .bg i:nth-child(6) {
+            left: 80%;
+            animation-duration: 27s;
+            animation-delay: -18s;
+            color: #ff788b
+        }
+
+        .bg i:nth-child(7) {
+            left: 92%;
+            animation-duration: 20s;
+            animation-delay: -11s
+        }
+
+        @keyframes rise {
+            to {
+                transform: translateY(-115vh) rotate(360deg)
+            }
+        }
+
+        main {
+            position: relative;
+            z-index: 1
+        }
+
+        .title {
+            background: linear-gradient(90deg, #fff, #f6d58a, #63e6b8, #fff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: sh 6s linear infinite
+        }
+
+        @keyframes sh {
+            to {
+                background-position: -300% 0
+            }
+        }
+
+        .logo {
+            animation: wob 4s ease-in-out infinite
+        }
+
+        @keyframes wob {
+            50% {
+                transform: rotate(-9deg) scale(1.1)
+            }
+        }
+
+        .player:hover {
+            transform: translateY(-4px) rotate(-1.2deg)
+        }
+
+        .player.lead {
+            animation: glow 1.8s ease-in-out infinite alternate
+        }
+
+        @keyframes glow {
+            to {
+                box-shadow: 0 0 30px #f2c56b99
+            }
+        }
+
+        .score {
+            animation: pop .55s cubic-bezier(.3, 1.8, .5, 1)
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(.4);
+                opacity: 0
+            }
+        }
+
+        .entry {
+            position: relative;
+            transition: transform .15s, border-color .15s, box-shadow .15s
+        }
+
+        .entry::before {
+            content: "♦";
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            color: #ff788b;
+            opacity: .4;
+            font-size: 18px
+        }
+
+        .entry:nth-child(even)::before {
+            content: "♣";
+            color: #bfe9d8
+        }
+
+        .entry:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px #4fe0ae22;
+            transform: translateY(-3px)
+        }
+
+        .primary {
+            position: relative;
+            overflow: hidden
+        }
+
+        .primary::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 35%, #fff7 50%, transparent 65%);
+            transform: translateX(-100%);
+            animation: sw 3s infinite
+        }
+
+        @keyframes sw {
+            to {
+                transform: translateX(100%)
+            }
+        }
+
+        .step.active {
+            animation: bt 1.2s ease-in-out infinite alternate
+        }
+
+        @keyframes bt {
+            to {
+                box-shadow: 0 0 0 5px #4fe0ae11, 0 0 18px #4fe0ae77
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            top: -20px;
+            width: 9px;
+            height: 15px;
+            z-index: 30;
+            pointer-events: none;
+            animation: cf 1.9s ease-in forwards
+        }
+
+        @keyframes cf {
+            to {
+                transform: translate(var(--x), 108vh) rotate(720deg)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg" aria-hidden="true"><i>♠</i><i>♥</i><i>♣</i><i>♦</i><i>♠</i><i>♥</i><i>♣</i></div>
+    <main>
+        <header class="top">
+            <div class="brand">
+                <div class="logo">♠</div>
+                <div>
+                    <div class="kicker">GAME NIGHT</div>
+                    <div class="title">Callbreak Scorekeeper</div>
+                    <div class="muted">Track every call, trick and point.</div>
+                </div>
+            </div>
+            <div class="pill" id="roundBadge">New game</div>
+        </header>
+
+        <section class="panel" id="setup">
+            <h2>Set up your game</h2>
+            <p class="help">Choose the number of players, enter their names and set starting points.</p>
+            <div class="setup-options">
+                <div class="field"><label for="playerCount">Number of players</label><select id="playerCount">
+                        <option value="2">2 players</option>
+                        <option value="3">3 players</option>
+                        <option value="4" selected>4 players</option>
+                        <option value="5">5 players</option>
+                        <option value="6">6 players</option>
+                        <option value="7">7 players</option>
+                        <option value="8">8 players</option>
+                    </select></div>
+                <div class="field"><label for="tricksPerRound">Total tricks in each round</label><input
+                        id="tricksPerRound" type="number" min="1" max="52" value="13"></div>
+                <div class="field"><label for="minCall">Minimum call (all rounds)</label><input id="minCall"
+                        type="number" min="0" step="1" value="1"></div>
+            </div>
+            <div class="muted" style="margin-bottom:9px">Player details — starting points can be positive, negative or
+                zero.</div>
+            <div id="playerFields"></div>
+            <button class="btn primary" id="start">Start game →</button>
+            <div class="notice">Scoring: if tricks won ≥ call, score = call + 0.1 for each extra trick. If tricks won
+                &lt; call, score = −call. Starting points are added to the leaderboard before Round 1.</div>
+        </section>
+
+        <section class="panel hidden" id="standingsPanel">
+            <div class="rowhead">
+                <div>
+                    <h2>Current leaderboard</h2>
+                </div><button class="btn secondary" id="changePlayers">New game</button>
+            </div>
+            <div class="cards" id="standings"></div>
+        </section>
+
+        <section class="panel hidden" id="roundPanel">
+            <h2 id="roundTitle">Round 1 — Enter calls</h2>
+            <p class="help" id="roundHelp"></p>
+            <div class="steps" id="steps"></div>
+            <div class="grid" id="roundFields"></div>
+            <button class="btn primary" id="roundAction">Accept calls</button><button class="btn secondary"
+                id="clearRound">Clear entries</button>
+            <div id="message" class="notice hidden" role="status"></div>
+        </section>
+
+        <section class="panel hidden" id="historyPanel">
+            <div class="rowhead">
+                <div>
+                    <h2>Round history</h2>
+                    <p class="help">Review each round's calls, tricks and points.</p>
+                </div><button class="btn secondary" id="export">Export CSV</button>
+            </div>
+            <div class="table-wrap" id="history"></div>
+        </section>
+
+        <section class="panel dz hidden" id="dangerPanel">
+            <details>
+                <summary>⚠ Danger zone</summary>
+                <div class="inner">
+                    <h3>Edit player names</h3>
+                    <div class="grid" id="renameFields"></div>
+                    <button class="btn secondary" id="saveNames">Save names</button>
+                    <h3>Wrong values in the last round?</h3>
+                    <p class="help" style="margin:0">Deletes the last saved round and reopens the same round for fresh
+                        entry.</p>
+                    <button class="btn danger" id="redo">Delete &amp; redo last round</button>
+                </div>
+            </details>
+        </section>
+        <div id="toast" class="toast" role="status"></div>
+        <footer>Your game is saved in this browser on this device.</footer>
+    </main>
+    <script>
+        (() => {
+            'use strict';
+            const KEY = 'callbreak_scorekeeper_v3';
+            const $ = id => document.getElementById(id);
+            const alert = m => toast(m, true); // pop-ups can be blocked; use in-page toast
+            const r1 = x => Math.round(x * 10) / 10;
+            let players = [], initialScores = [], rounds = [], totalTricks = 13, minCall = 1, step = 'setup', calls = [], tricks = [];
+            const STAGES = ['c1', 'c2', 't1', 't2'], LABELS = ['Calls', 'Review calls', 'Tricks won', 'Review tricks'];
+            const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const show = id => $(id).classList.remove('hidden'), hide = id => $(id).classList.add('hidden');
+            function message(text, error = false) { $('message').textContent = text; $('message').className = 'notice ' + (error ? 'error' : 'success'); }
+            function hideMessage() { $('message').classList.add('hidden'); }
+            function save() { try { localStorage.setItem(KEY, JSON.stringify({ players, initialScores, rounds, totalTricks, minCall })); } catch (e) { if ($('message')) message('Unable to save. Check browser storage settings.', true); } }
+            function defaultTricks(n) { return n === 4 ? 13 : Math.max(1, Math.floor(52 / n)); }
+            function renderSetupRows(count, oldNames = [], oldScores = []) {
+                $('playerFields').innerHTML = Array.from({ length: count }, (_, i) => `
+  <div class="player-setup">
+   <div class="field"><label for="pname${i}">Player ${i + 1} name</label><input id="pname${i}" maxlength="24" placeholder="Enter name" value="${esc(oldNames[i] || '')}"></div>
+   <div class="field"><label for="pscore${i}">Starting points</label><input id="pscore${i}" type="number" step="0.1" value="${oldScores[i] ?? 0}"></div>
+  </div>`).join('');
+            }
+            $('playerCount').addEventListener('change', () => {
+                const n = Number($('playerCount').value);
+                $('tricksPerRound').value = defaultTricks(n);
+                renderSetupRows(n);
+            });
+            function beginSetup() { renderSetupRows(4); $('tricksPerRound').value = 13; $('minCall').value = 1; }
+            function showGame() { hide('setup'); show('standingsPanel'); show('roundPanel'); show('historyPanel'); show('dangerPanel'); }
+            function startGame() {
+                const n = Number($('playerCount').value), names = [], scores = [];
+                for (let i = 0; i < n; i++) {
+                    const name = $('pname' + i).value.trim() || `Player ${i + 1}`;
+                    const raw = $('pscore' + i).value.trim();
+                    if (raw === '' || !Number.isFinite(Number(raw))) { alert(`Enter a valid starting score for ${name}.`); return; }
+                    names.push(name); scores.push(Number(raw));
+                }
+                if (new Set(names.map(x => x.toLowerCase())).size !== names.length) { alert('Please use unique names for each player.'); return; }
+                const t = Number($('tricksPerRound').value);
+                if (!Number.isInteger(t) || t < 1 || t > 52) { alert('Total tricks must be a whole number between 1 and 52.'); return; }
+                const m = Number($('minCall').value);
+                if ($('minCall').value.trim() === '' || !Number.isInteger(m) || m < 0 || m > t) { alert(`Minimum call must be a whole number from 0 to ${t}.`); return; }
+                players = names; initialScores = scores; totalTricks = t; minCall = m; rounds = []; save();
+                showGame(); drawAll(); drawRename(); startRound();
+            }
+            function totals() { return players.map((_, i) => r1(initialScores[i] + rounds.reduce((sum, r) => sum + r.points[i], 0))); }
+            function drawStandings() {
+                const scores = totals(), max = Math.max(...scores);
+                $('standings').innerHTML = players.map((name, i) => { const lead = rounds.length && scores[i] === max; return `<div class="player${lead ? ' lead' : ''}">${lead ? '<span class="tag">👑 Leading</span>' : ''}<div class="player-name">${esc(name)}</div><div class="score ${scores[i] >= 0 ? 'positive' : 'negative'}">${scores[i].toFixed(1)}</div></div>`; }).join('');
+            }
+            function drawHistory() {
+                if (!rounds.length) { $('history').innerHTML = '<div class="empty">No rounds saved yet.</div>'; return; }
+                let h = '<table><thead><tr><th>Round details</th>' + players.map(n => `<th>${esc(n)}</th>`).join('') + '</tr></thead><tbody>';
+                rounds.forEach((r, i) => {
+                    h += `<tr class="rhead"><td><b>Round ${i + 1} · Call</b></td>${r.calls.map(v => `<td>${v}</td>`).join('')}</tr>`;
+                    h += `<tr><td>Tricks won</td>${r.tricks.map(v => `<td>${v}</td>`).join('')}</tr>`;
+                    h += `<tr><td><b>Points</b></td>${r.points.map(v => `<td class="${v >= 0 ? 'positive' : 'negative'}"><b>${v > 0 ? '+' : ''}${v.toFixed(1)}</b></td>`).join('')}</tr>`;
+                });
+                h += '</tbody></table>'; $('history').innerHTML = h;
+            }
+            function drawAll() { drawStandings(); drawHistory(); }
+            function drawRename() {
+                $('renameFields').innerHTML = players.map((p, i) => `<div class="field"><label for="rn${i}">Player ${i + 1}</label><input id="rn${i}" maxlength="24" value="${esc(p)}"></div>`).join('');
+            }
+            const COPY = {
+                c1: ['Enter calls', `Enter each player's call (${'MIN'} to ${'MAX'}). You will get one more chance to edit.`, 'Accept calls'],
+                c2: ['Review calls', 'Second look: change anything that is wrong. Calls lock once you accept.', 'Accept & lock calls'],
+                t1: ['Enter tricks won', 'Enter the actual tricks won. Calls are locked (grey). Total must equal TOTAL.', 'Accept tricks won'],
+                t2: ['Review tricks won', 'Final check: change anything that is wrong, then finalize to save this round.', 'Finalize round ✓']
+            };
+            function drawSteps() {
+                const k = STAGES.indexOf(step);
+                $('steps').innerHTML = LABELS.map((l, i) => `<div class="step ${i < k ? 'done' : i === k ? 'active' : ''}">${i < k ? '✓ ' : ''}${l}</div>`).join('');
+            }
+            function render(values = []) {
+                const c = COPY[step], isCall = step === 'c1' || step === 'c2', locked = step === 'final';
+                $('roundTitle').textContent = `Round ${rounds.length + 1} — ${c[0]}`;
+                $('roundHelp').textContent = c[1].replace('MIN', minCall).replace('MAX', totalTricks).replace('TOTAL', totalTricks);
+                $('roundAction').textContent = c[2];
+                $('clearRound').classList.toggle('hidden', locked);
+                drawSteps();
+                $('roundFields').innerHTML = players.map((p, i) => `<div class="entry"><strong>${esc(p)}</strong>${isCall ? '' : `<div class="locked"><span>🔒 Call</span><b>${calls[i]}</b></div>`}<label for="entry${i}">${isCall ? 'Call' : 'Tricks won'} (${isCall ? minCall : 0}–${totalTricks})</label><input id="entry${i}" type="number" min="${isCall ? minCall : 0}" max="${totalTricks}" step="1" inputmode="numeric" placeholder="${isCall ? minCall : 0}–${totalTricks}" value="${values[i] ?? ''}"${locked ? ' disabled' : ''}></div>`).join('');
+            }
+            function startRound() {
+                step = 'c1'; calls = []; tricks = []; render(); hideMessage();
+                $('roundBadge').textContent = `${rounds.length} rounds completed`; save();
+            }
+            function readInputs() {
+                const lo = (step === 'c1' || step === 'c2') ? minCall : 0, vals = [];
+                for (let i = 0; i < players.length; i++) {
+                    const raw = $('entry' + i).value.trim(), v = Number(raw);
+                    if (raw === '' || !Number.isInteger(v) || v < lo || v > totalTricks) { message(`Enter a whole number from ${lo} to ${totalTricks} for ${players[i]}.`, true); return null; }
+                    vals.push(v);
+                }
+                return vals;
+            }
+            function next() {
+                const vals = readInputs(); if (!vals) return;
+                if (step === 't1' || step === 't2') {
+                    const sum = vals.reduce((a, b) => a + b, 0);
+                    if (sum !== totalTricks) { message(`Tricks won must add up to ${totalTricks}. Your current total is ${sum}.`, true); return; }
+                }
+                if (step === 'c1') { step = 'c2'; render(vals); message('First entry accepted. Review once more and edit if needed.'); }
+                else if (step === 'c2') { calls = vals; step = 't1'; render(); message('Calls locked. Now enter tricks won.'); }
+                else if (step === 't1') { step = 't2'; render(vals); message('First entry accepted. Review once more and edit if needed.'); }
+                else if (step === 't2') {
+                    tricks = vals;
+                    const points = tricks.map((won, i) => won >= calls[i] ? r1(calls[i] + (won - calls[i]) / 10) : -calls[i]);
+                    rounds.push({ calls: [...calls], tricks: [...tricks], points }); save(); drawAll(); startRound(); message('Round saved successfully. Ready for the next round!'); confetti();
+                }
+            }
+            function confetti() { const c = ['#4fe0ae', '#f2c56b', '#ff788b', '#8ab4ff', '#fff']; for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.className = 'confetti'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = c[i % 5]; e.style.setProperty('--x', (Math.random() * 160 - 80) + 'px'); e.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 2500); } }
+            function armed(b, txt, fn) { if (b._a) { clearTimeout(b._a); b._a = 0; b.textContent = b._t; b.classList.remove('armed'); fn(); return; } b._t = b.textContent; b.textContent = txt; b.classList.add('armed'); b._a = setTimeout(() => { b._a = 0; b.textContent = b._t; b.classList.remove('armed'); }, 4000); }
+            function clearEntries() { render(); hideMessage(); }
+            let redoArm = null, tt;
+            function toast(t, err) { const e = $('toast'); e.textContent = t; e.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => e.className = 'toast', 3200); }
+            function resetRedo() { clearTimeout(redoArm); redoArm = null; const b = $('redo'); b.textContent = 'Delete & redo last round'; b.classList.remove('armed'); }
+            function redo() {
+                const b = $('redo');
+                if (!rounds.length) { toast('No saved round to redo yet.', true); return; }
+                if (!redoArm) { b.textContent = `Click again to delete Round ${rounds.length}`; b.classList.add('armed'); redoArm = setTimeout(resetRedo, 5000); return; }
+                const n = rounds.length; resetRedo();
+                rounds.pop(); save(); drawAll(); startRound();
+                const rp = $('roundPanel'); rp.scrollIntoView({ behavior: 'smooth', block: 'center' }); rp.classList.remove('flash'); void rp.offsetWidth; rp.classList.add('flash');
+                message(`Round ${n} deleted. Enter its calls again.`); toast(`Round ${n} deleted — enter it again`);
+            }
+            function saveNames() {
+                const names = players.map((p, i) => $('rn' + i).value.trim() || p);
+                if (new Set(names.map(x => x.toLowerCase())).size !== names.length) { toast('Names must be unique.', true); return; }
+                const cur = players.map((_, i) => $('entry' + i) ? $('entry' + i).value : '');
+                players = names; save(); drawAll(); drawRename(); render(cur); toast('Player names updated');
+            }
+            function exportCSV() {
+                const rows = [['Round', 'Player', 'Starting points', 'Call', 'Tricks won', 'Round points', 'Running total']];
+                players.forEach((p, j) => rows.push(['Starting balance', p, initialScores[j], '', '', '', initialScores[j].toFixed(1)]));
+                rounds.forEach((r, i) => players.forEach((p, j) => {
+                    const running = initialScores[j] + rounds.slice(0, i + 1).reduce((s, x) => s + x.points[j], 0);
+                    rows.push([i + 1, p, initialScores[j], r.calls[j], r.tricks[j], r.points[j].toFixed(1), running.toFixed(1)]);
+                }));
+                const csv = rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+                a.href = url; a.download = 'callbreak-scores.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+            function newGame() {
+                localStorage.removeItem(KEY); players = []; initialScores = []; rounds = []; hide('standingsPanel'); hide('roundPanel'); hide('historyPanel'); hide('dangerPanel'); show('setup'); $('playerCount').value = '4'; beginSetup();
+            }
+            function restore() {
+                try {
+                    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+                    if (d && Array.isArray(d.players) && d.players.length >= 2 && d.players.length <= 8 && Array.isArray(d.initialScores) && d.initialScores.length === d.players.length && Array.isArray(d.rounds) && Number.isInteger(d.totalTricks) && d.totalTricks > 0) {
+                        players = d.players; initialScores = d.initialScores; rounds = d.rounds; totalTricks = d.totalTricks; minCall = Number.isInteger(d.minCall) ? d.minCall : 1;
+                        const valid = rounds.every(r => r && ['calls', 'tricks', 'points'].every(k => Array.isArray(r[k]) && r[k].length === players.length));
+                        if (valid) { showGame(); drawAll(); drawRename(); startRound(); return; }
+                    }
+                } catch (e) { }
+                beginSetup();
+            }
+            $('start').addEventListener('click', startGame);
+            $('roundAction').addEventListener('click', next);
+            $('clearRound').addEventListener('click', clearEntries);
+            $('redo').addEventListener('click', redo);
+            $('saveNames').addEventListener('click', saveNames);
+            $('export').addEventListener('click', exportCSV);
+            $('changePlayers').addEventListener('click', () => armed($('changePlayers'), 'Click again to clear game', newGame));
+            $('roundFields').addEventListener('keydown', e => { if (e.key === 'Enter') next(); });
+            restore();
+        })();
+    </script>
+</body>
+
+</html>
