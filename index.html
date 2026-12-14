@@ -8,10 +8,10 @@
     <style>
         :root {
             color-scheme: dark;
-            --line: #30435d;
+            --line: #2b5a4c;
             --text: #eef4ff;
             --muted: #a8b6ca;
-            --green: #45d6a1;
+            --green: #4fe0ae;
             --red: #ff788b;
             --gold: #f2c56b
         }
@@ -22,7 +22,7 @@
 
         body {
             margin: 0;
-            background: radial-gradient(circle at 15% 0, #1b3a5c, #080f1b 60%);
+            background: radial-gradient(120% 80% at 50% -10%, #17604a 0, #0b2f27 45%, #050f0c 100%) fixed;
             color: var(--text);
             font: 15px system-ui, Arial, sans-serif;
             min-height: 100vh
@@ -31,32 +31,34 @@
         main {
             max-width: 1050px;
             margin: auto;
-            padding: 24px 15px 50px
+            padding: 24px 15px 50px;
+            position: relative;
+            z-index: 1
         }
 
-        .top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px
-        }
-
+        .top,
         .brand {
             display: flex;
             align-items: center;
             gap: 12px
         }
 
+        .top {
+            justify-content: space-between;
+            margin-bottom: 20px
+        }
+
         .logo {
             width: 48px;
             height: 48px;
             border-radius: 14px;
-            background: linear-gradient(145deg, #25b393, #157a64);
+            background: linear-gradient(145deg, #f6d58a, #c9953a);
+            color: #2b1f05;
             display: grid;
             place-items: center;
             font-size: 26px;
-            box-shadow: 0 6px 18px #1d9d8055
+            box-shadow: 0 6px 20px #c9953a55;
+            animation: wob 4s ease-in-out infinite
         }
 
         .kicker {
@@ -67,8 +69,16 @@
         }
 
         .title {
+            font-family: Georgia, "Iowan Old Style", serif;
+            letter-spacing: .2px;
             font-size: 25px;
-            font-weight: 850
+            font-weight: 850;
+            background: linear-gradient(90deg, #fff, #f6d58a, #63e6b8, #fff);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: sh 6s linear infinite
         }
 
         .muted {
@@ -80,22 +90,25 @@
             border: 1px solid var(--line);
             border-radius: 30px;
             padding: 7px 12px;
-            color: var(--muted);
             font-size: 12px;
-            background: #0e1a2b
+            background: #0b1f1a;
+            color: #bfe9d8
         }
 
         .panel {
-            background: linear-gradient(145deg, #172840, #111c2d);
+            background: rgba(9, 27, 22, .78);
+            backdrop-filter: blur(6px);
             border: 1px solid var(--line);
-            border-radius: 18px;
+            border-radius: 20px;
             padding: 20px;
             margin: 15px 0;
-            box-shadow: 0 12px 35px #0003
+            box-shadow: 0 14px 40px #0006
         }
 
         .panel h2 {
-            font-size: 18px;
+            font-family: Georgia, "Iowan Old Style", serif;
+            letter-spacing: .2px;
+            font-size: 20px;
             margin: 0 0 5px
         }
 
@@ -111,7 +124,8 @@
             gap: 12px
         }
 
-        .field label {
+        .field label,
+        .entry label {
             display: block;
             color: var(--muted);
             font-size: 12px;
@@ -122,8 +136,8 @@
         select {
             width: 100%;
             padding: 11px;
-            background: #091525;
-            border: 1px solid #3b506c;
+            background: #06150f;
+            border: 1px solid #2f6454;
             border-radius: 10px;
             color: var(--text);
             font: inherit;
@@ -166,15 +180,32 @@
             outline: 2px solid #fff8
         }
 
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
         .primary {
-            background: var(--green);
-            color: #06251b
+            background: linear-gradient(#63e6b8, #35c28f);
+            color: #06251b;
+            box-shadow: 0 4px 14px #35c28f44;
+            position: relative;
+            overflow: hidden
+        }
+
+        .primary::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(110deg, transparent 35%, #fff7 50%, transparent 65%);
+            transform: translateX(-100%);
+            animation: sw 3s infinite
         }
 
         .secondary {
-            background: #263a55;
+            background: #17372e;
             color: var(--text);
-            border-color: #405673
+            border-color: #2f6454
         }
 
         .danger {
@@ -183,28 +214,44 @@
             border-color: #713c50
         }
 
-        .btn:disabled {
-            opacity: .4;
-            cursor: not-allowed
-        }
-
         .cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 12px
         }
 
+        .player,
+        .entry,
+        .player-setup {
+            background: #0b1f1a;
+            border: 1px solid var(--line)
+        }
+
         .player {
             padding: 14px;
-            border: 1px solid var(--line);
             border-radius: 13px;
-            background: #0e1a2b;
-            position: relative
+            position: relative;
+            overflow: hidden;
+            transition: transform .15s, border-color .15s
+        }
+
+        .player:hover {
+            transform: translateY(-4px) rotate(-1.2deg)
+        }
+
+        .player::after {
+            content: "♠";
+            position: absolute;
+            right: 12px;
+            bottom: 2px;
+            font-size: 44px;
+            opacity: .07
         }
 
         .player.lead {
             border-color: var(--gold);
-            box-shadow: 0 0 0 1px #f2c56b44, 0 6px 20px #f2c56b14
+            box-shadow: 0 0 0 1px #f2c56b44, 0 6px 20px #f2c56b14;
+            animation: glow 1.8s ease-in-out infinite alternate
         }
 
         .tag {
@@ -226,9 +273,11 @@
         }
 
         .score {
+            font-family: Georgia, serif;
             font-size: 27px;
             font-weight: 850;
-            margin-top: 5px
+            margin-top: 5px;
+            animation: pop .55s cubic-bezier(.3, 1.8, .5, 1)
         }
 
         .positive {
@@ -241,9 +290,30 @@
 
         .entry {
             padding: 13px;
-            border: 1px solid var(--line);
             border-radius: 13px;
-            background: #0e1a2b
+            position: relative;
+            transition: transform .15s, border-color .15s, box-shadow .15s
+        }
+
+        .entry::before {
+            content: "♦";
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            color: var(--red);
+            opacity: .4;
+            font-size: 18px
+        }
+
+        .entry:nth-child(even)::before {
+            content: "♣";
+            color: #bfe9d8
+        }
+
+        .entry:focus-within {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px #4fe0ae22;
+            transform: translateY(-3px)
         }
 
         .entry strong {
@@ -252,11 +322,11 @@
             overflow-wrap: anywhere
         }
 
-        .entry label {
-            display: block;
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 6px
+        .entry input {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px
         }
 
         .locked {
@@ -289,24 +359,26 @@
             min-width: 86px;
             padding: 7px 8px;
             border-radius: 9px;
-            background: #0e1a2b;
+            background: #0b1f1a;
             border: 1px solid var(--line);
             color: #7d8aa0;
             font-size: 12px;
-            text-align: center
+            text-align: center;
+            transition: background .2s
         }
 
         .step.done {
             color: var(--green);
             border-color: #2a6b58;
-            background: #102a27
+            background: #0f3027
         }
 
         .step.active {
             color: #06251b;
             background: var(--green);
             border-color: var(--green);
-            font-weight: 800
+            font-weight: 800;
+            animation: bt 1.2s ease-in-out infinite alternate
         }
 
         .notice {
@@ -342,7 +414,7 @@
         th,
         td {
             padding: 11px 9px;
-            border-bottom: 1px solid var(--line);
+            border-bottom: 1px solid #21443a;
             text-align: center
         }
 
@@ -356,8 +428,12 @@
         }
 
         tr.rhead td {
-            background: #16263c;
-            border-top: 2px solid #3b506c
+            background: #12362d;
+            border-top: 2px solid #2f6454
+        }
+
+        tbody tr:not(.rhead):hover td {
+            background: #0d2a23
         }
 
         .empty {
@@ -387,8 +463,6 @@
             gap: 9px;
             align-items: end;
             padding: 12px;
-            background: #0e1a2b;
-            border: 1px solid var(--line);
             border-radius: 12px;
             margin-bottom: 8px
         }
@@ -399,7 +473,7 @@
 
         .dz {
             border-color: #713c50;
-            background: linear-gradient(145deg, #2a1823, #17141f)
+            background: linear-gradient(145deg, #2d1520, #160c12)
         }
 
         .dz summary {
@@ -428,162 +502,6 @@
             color: #8191a8;
             font-size: 11px;
             margin-top: 25px
-        }
-
-        @media(max-width:650px) {
-            .grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr))
-            }
-
-            .panel {
-                padding: 15px
-            }
-
-            .title {
-                font-size: 21px
-            }
-
-            .pill {
-                display: none
-            }
-
-            .setup-options {
-                grid-template-columns: 1fr
-            }
-        }
-
-        @media(max-width:360px) {
-            .grid {
-                grid-template-columns: 1fr
-            }
-
-            .player-setup {
-                grid-template-columns: 1fr 100px
-            }
-        }
-
-        :root {
-            --line: #2b5a4c;
-            --green: #4fe0ae;
-            --gold: #f2c56b
-        }
-
-        body {
-            background: radial-gradient(120% 80% at 50% -10%, #17604a 0, #0b2f27 45%, #050f0c 100%) fixed
-        }
-
-        .title,
-        .panel h2 {
-            font-family: Georgia, "Iowan Old Style", serif;
-            letter-spacing: .2px
-        }
-
-        .panel h2 {
-            font-size: 20px
-        }
-
-        .logo {
-            background: linear-gradient(145deg, #f6d58a, #c9953a);
-            color: #2b1f05;
-            box-shadow: 0 6px 20px #c9953a55
-        }
-
-        .pill {
-            background: #0b1f1a;
-            border-color: var(--line);
-            color: #bfe9d8
-        }
-
-        .panel {
-            background: rgba(9, 27, 22, .78);
-            backdrop-filter: blur(6px);
-            border-color: var(--line);
-            border-radius: 20px;
-            box-shadow: 0 14px 40px #0006
-        }
-
-        .player,
-        .entry,
-        .player-setup {
-            background: #0b1f1a;
-            border-color: var(--line)
-        }
-
-        .player {
-            overflow: hidden;
-            transition: transform .15s, border-color .15s
-        }
-
-        .player:hover {
-            transform: translateY(-2px)
-        }
-
-        .player::after {
-            content: "♠";
-            position: absolute;
-            right: 12px;
-            bottom: 2px;
-            font-size: 44px;
-            opacity: .07
-        }
-
-        .score {
-            font-family: Georgia, serif
-        }
-
-        input,
-        select {
-            background: #06150f;
-            border-color: #2f6454
-        }
-
-        .entry input {
-            font-size: 20px;
-            font-weight: 700;
-            text-align: center;
-            padding: 12px
-        }
-
-        .primary {
-            background: linear-gradient(#63e6b8, #35c28f);
-            box-shadow: 0 4px 14px #35c28f44
-        }
-
-        .secondary {
-            background: #17372e;
-            border-color: #2f6454
-        }
-
-        .step {
-            background: #0b1f1a;
-            transition: background .2s
-        }
-
-        .step.active {
-            box-shadow: 0 0 0 3px #4fe0ae33
-        }
-
-        .step.done {
-            background: #0f3027
-        }
-
-        th,
-        td {
-            border-color: #21443a
-        }
-
-        tr.rhead td {
-            background: #12362d;
-            border-top: 2px solid #2f6454
-        }
-
-        tbody tr:not(.rhead):hover td {
-            background: #0d2a23
-        }
-
-        .dz {
-            background: linear-gradient(145deg, #2d1520, #160c12);
-            border-color: #713c50
         }
 
         .toast {
@@ -619,32 +537,10 @@
             animation: fl 1.3s ease-out
         }
 
-        @keyframes fl {
-            0% {
-                box-shadow: 0 0 0 0 #4fe0aecc
-            }
-
-            100% {
-                box-shadow: 0 0 0 22px #4fe0ae00
-            }
-        }
-
         .armed {
             background: #b3263f !important;
             color: #fff !important;
             animation: pl .7s infinite alternate
-        }
-
-        @keyframes pl {
-            to {
-                box-shadow: 0 0 0 6px #ff788b44
-            }
-        }
-
-        @media(prefers-reduced-motion:reduce) {
-            * {
-                transition: none !important
-            }
         }
 
         .bg {
@@ -673,7 +569,7 @@
             left: 20%;
             animation-duration: 26s;
             animation-delay: -9s;
-            color: #ff788b
+            color: var(--red)
         }
 
         .bg i:nth-child(3) {
@@ -686,7 +582,7 @@
             left: 52%;
             animation-duration: 29s;
             animation-delay: -14s;
-            color: #ff788b
+            color: var(--red)
         }
 
         .bg i:nth-child(5) {
@@ -699,130 +595,13 @@
             left: 80%;
             animation-duration: 27s;
             animation-delay: -18s;
-            color: #ff788b
+            color: var(--red)
         }
 
         .bg i:nth-child(7) {
             left: 92%;
             animation-duration: 20s;
             animation-delay: -11s
-        }
-
-        @keyframes rise {
-            to {
-                transform: translateY(-115vh) rotate(360deg)
-            }
-        }
-
-        main {
-            position: relative;
-            z-index: 1
-        }
-
-        .title {
-            background: linear-gradient(90deg, #fff, #f6d58a, #63e6b8, #fff);
-            background-size: 300% 100%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            animation: sh 6s linear infinite
-        }
-
-        @keyframes sh {
-            to {
-                background-position: -300% 0
-            }
-        }
-
-        .logo {
-            animation: wob 4s ease-in-out infinite
-        }
-
-        @keyframes wob {
-            50% {
-                transform: rotate(-9deg) scale(1.1)
-            }
-        }
-
-        .player:hover {
-            transform: translateY(-4px) rotate(-1.2deg)
-        }
-
-        .player.lead {
-            animation: glow 1.8s ease-in-out infinite alternate
-        }
-
-        @keyframes glow {
-            to {
-                box-shadow: 0 0 30px #f2c56b99
-            }
-        }
-
-        .score {
-            animation: pop .55s cubic-bezier(.3, 1.8, .5, 1)
-        }
-
-        @keyframes pop {
-            from {
-                transform: scale(.4);
-                opacity: 0
-            }
-        }
-
-        .entry {
-            position: relative;
-            transition: transform .15s, border-color .15s, box-shadow .15s
-        }
-
-        .entry::before {
-            content: "♦";
-            position: absolute;
-            top: 8px;
-            right: 12px;
-            color: #ff788b;
-            opacity: .4;
-            font-size: 18px
-        }
-
-        .entry:nth-child(even)::before {
-            content: "♣";
-            color: #bfe9d8
-        }
-
-        .entry:focus-within {
-            border-color: var(--green);
-            box-shadow: 0 0 0 3px #4fe0ae22;
-            transform: translateY(-3px)
-        }
-
-        .primary {
-            position: relative;
-            overflow: hidden
-        }
-
-        .primary::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(110deg, transparent 35%, #fff7 50%, transparent 65%);
-            transform: translateX(-100%);
-            animation: sw 3s infinite
-        }
-
-        @keyframes sw {
-            to {
-                transform: translateX(100%)
-            }
-        }
-
-        .step.active {
-            animation: bt 1.2s ease-in-out infinite alternate
-        }
-
-        @keyframes bt {
-            to {
-                box-shadow: 0 0 0 5px #4fe0ae11, 0 0 18px #4fe0ae77
-            }
         }
 
         .confetti {
@@ -835,14 +614,149 @@
             animation: cf 1.9s ease-in forwards
         }
 
+        .timer {
+            text-align: center;
+            padding: 16px;
+            margin: 0 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #06150f
+        }
+
+        .timer b {
+            display: block;
+            font: 700 56px/1.1 Georgia, serif;
+            font-variant-numeric: tabular-nums;
+            color: var(--gold)
+        }
+
+        .timer p {
+            margin: 6px 0 12px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .timer .bar {
+            height: 7px;
+            border-radius: 9px;
+            background: #17372e;
+            overflow: hidden
+        }
+
+        .timer .bar i {
+            display: block;
+            height: 100%;
+            background: var(--green)
+        }
+
+        .timer.low b {
+            color: var(--red)
+        }
+
+        .timer.low .bar i {
+            background: var(--red)
+        }
+
+        @keyframes fl {
+            0% {
+                box-shadow: 0 0 0 0 #4fe0aecc
+            }
+
+            100% {
+                box-shadow: 0 0 0 22px #4fe0ae00
+            }
+        }
+
+        @keyframes pl {
+            to {
+                box-shadow: 0 0 0 6px #ff788b44
+            }
+        }
+
+        @keyframes rise {
+            to {
+                transform: translateY(-115vh) rotate(360deg)
+            }
+        }
+
+        @keyframes sh {
+            to {
+                background-position: -300% 0
+            }
+        }
+
+        @keyframes wob {
+            50% {
+                transform: rotate(-9deg) scale(1.1)
+            }
+        }
+
+        @keyframes glow {
+            to {
+                box-shadow: 0 0 30px #f2c56b99
+            }
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(.4);
+                opacity: 0
+            }
+        }
+
+        @keyframes sw {
+            to {
+                transform: translateX(100%)
+            }
+        }
+
+        @keyframes bt {
+            to {
+                box-shadow: 0 0 0 5px #4fe0ae11, 0 0 18px #4fe0ae77
+            }
+        }
+
         @keyframes cf {
             to {
                 transform: translate(var(--x), 108vh) rotate(720deg)
             }
         }
 
+        @media(max-width:650px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .panel {
+                padding: 15px
+            }
+
+            .title {
+                font-size: 21px
+            }
+
+            .pill {
+                display: none
+            }
+
+            .setup-options {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:360px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .player-setup {
+                grid-template-columns: 1fr 100px
+            }
+        }
+
         @media(prefers-reduced-motion:reduce) {
             * {
+                transition: none !important;
                 animation: none !important
             }
         }
@@ -885,6 +799,13 @@
             <div class="muted" style="margin-bottom:9px">Player details — starting points can be positive, negative or
                 zero.</div>
             <div id="playerFields"></div>
+            <div class="field" style="margin-top:12px"><label for="autoLock">Lock calls automatically when the timer
+                    ends?</label><select id="autoLock">
+                    <option value="yes">Yes</option>
+                    <option value="no">No, I will lock manually</option>
+                </select>
+                <p class="help" id="timerHint" style="margin:6px 0 0"></p>
+            </div>
             <button class="btn primary" id="start">Start game →</button>
             <div class="notice">Scoring: if tricks won ≥ call, score = call + 0.1 for each extra trick. If tricks won
                 &lt; call, score = −call. Starting points are added to the leaderboard before Round 1.</div>
@@ -903,6 +824,10 @@
             <h2 id="roundTitle">Round 1 — Enter calls</h2>
             <p class="help" id="roundHelp"></p>
             <div class="steps" id="steps"></div>
+            <div class="timer hidden" id="timer"><b id="timerClock" role="timer"></b>
+                <p id="timerText"></p>
+                <div class="bar"><i id="timerBar"></i></div>
+            </div>
             <div class="grid" id="roundFields"></div>
             <button class="btn primary" id="roundAction">Accept calls</button><button class="btn secondary"
                 id="clearRound">Clear entries</button>
@@ -936,6 +861,7 @@
         <div id="toast" class="toast" role="status"></div>
         <footer>Your game is saved in this browser on this device.</footer>
     </main>
+
     <script>
         (() => {
             'use strict';
@@ -952,11 +878,7 @@
             function save() { try { localStorage.setItem(KEY, JSON.stringify({ players, initialScores, rounds, totalTricks, minCall })); } catch (e) { if ($('message')) message('Unable to save. Check browser storage settings.', true); } }
             function defaultTricks(n) { return n === 4 ? 13 : Math.max(1, Math.floor(52 / n)); }
             function renderSetupRows(count, oldNames = [], oldScores = []) {
-                $('playerFields').innerHTML = Array.from({ length: count }, (_, i) => `
-  <div class="player-setup">
-   <div class="field"><label for="pname${i}">Player ${i + 1} name</label><input id="pname${i}" maxlength="24" placeholder="Enter name" value="${esc(oldNames[i] || '')}"></div>
-   <div class="field"><label for="pscore${i}">Starting points</label><input id="pscore${i}" type="number" step="0.1" value="${oldScores[i] ?? 0}"></div>
-  </div>`).join('');
+                $('playerFields').innerHTML = Array.from({ length: count }, (_, i) => `<div class="player-setup"><div class="field"><label for="pname${i}">Player ${i + 1} name</label><input id="pname${i}" maxlength="24" placeholder="Enter name" value="${esc(oldNames[i] || '')}"></div><div class="field"><label for="pscore${i}">Starting points</label><input id="pscore${i}" type="number" step="0.1" value="${oldScores[i] ?? 0}"></div></div>`).join('');
             }
             $('playerCount').addEventListener('change', () => {
                 const n = Number($('playerCount').value);
@@ -1102,6 +1024,64 @@
             $('changePlayers').addEventListener('click', () => armed($('changePlayers'), 'Click again to clear game', newGame));
             $('roundFields').addEventListener('keydown', e => { if (e.key === 'Enter') next(); });
             restore();
+        })();
+    </script>
+
+    <script>
+        // Call timer (separate from the game logic above)
+        (() => {
+            'use strict';
+            const SECONDS = { 2: 150, 3: 120, 4: 100, 5: 90, 6: 90, 7: 90, 8: 60 }; // by number of players
+            const PREF = 'callbreak_autolock';
+            const $ = id => document.getElementById(id);
+            const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+            const inputs = () => [...document.querySelectorAll('#roundFields input')];
+            try { $('autoLock').value = localStorage.getItem(PREF) || 'yes'; } catch (e) { }
+            $('autoLock').addEventListener('change', () => { try { localStorage.setItem(PREF, $('autoLock').value); } catch (e) { } });
+            const hint = () => $('timerHint').textContent = `Review timer for ${$('playerCount').value} players: ${fmt(SECONDS[$('playerCount').value])}`;
+            $('playerCount').addEventListener('change', hint);
+            $('changePlayers').addEventListener('click', () => setTimeout(hint));
+            hint();
+
+            let id = 0, end = 0, total = 0, first = [];
+            function stop() { clearInterval(id); id = 0; $('timer').classList.add('hidden'); }
+            function start() {
+                first = inputs().map(x => x.value); // the first accepted calls
+                total = SECONDS[first.length] || 180;
+                end = Date.now() + total * 1000;
+                $('timer').classList.remove('hidden', 'low');
+                id = setInterval(tick, 250);
+                tick();
+            }
+            function tick() {
+                const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                const auto = $('autoLock').value === 'yes';
+                $('timerClock').textContent = fmt(left);
+                $('timerBar').style.width = (left / total * 100) + '%';
+                $('timer').classList.toggle('low', left <= 15);
+                $('timerText').textContent = auto
+                    ? 'Change any call now. Calls lock automatically at 0:00, or lock them yourself below.'
+                    : left ? 'Change any call now, then lock them below.' : 'Time is up. Lock the calls when you are ready.';
+                if (left) return;
+                clearInterval(id);
+                if (auto) lock();
+            }
+            function lock() {
+                // Keep valid edits; an empty or invalid box falls back to the first call
+                inputs().forEach((x, i) => { if (x.value === '' || !x.checkValidity()) x.value = first[i]; });
+                $('roundAction').click();
+                $('message').textContent = 'Time is up. Calls locked automatically. Now enter tricks won.';
+            }
+            // Run the timer only while "Review calls" is on screen
+            function sync() {
+                const reviewing = !$('roundPanel').classList.contains('hidden') &&
+                    [...$('steps').children].findIndex(x => x.classList.contains('active')) === 1;
+                if (reviewing && !id) start();
+                else if (!reviewing && id) stop();
+            }
+            const watcher = new MutationObserver(sync);
+            watcher.observe($('steps'), { childList: true });
+            watcher.observe($('roundPanel'), { attributes: true, attributeFilter: ['class'] });
         })();
     </script>
 </body>
