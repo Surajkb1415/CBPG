@@ -214,6 +214,30 @@
             border-color: #713c50
         }
 
+        .btn.b-c1 {
+            background: linear-gradient(#ffe27a, #f2b92e);
+            color: #3a2900;
+            box-shadow: 0 4px 14px #f2b92e55
+        }
+
+        .btn.b-c2 {
+            background: linear-gradient(#f08cff, #c23fe0);
+            color: #2e0838;
+            box-shadow: 0 4px 14px #c23fe055
+        }
+
+        .btn.b-t1 {
+            background: linear-gradient(#8fc7ff, #4a97ec);
+            color: #04213f;
+            box-shadow: 0 4px 14px #4a97ec55
+        }
+
+        .btn.b-t2 {
+            background: linear-gradient(#63e6b8, #35c28f);
+            color: #06251b;
+            box-shadow: 0 4px 14px #35c28f55
+        }
+
         .cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -799,10 +823,11 @@
             <div class="muted" style="margin-bottom:9px">Player details — starting points can be positive, negative or
                 zero.</div>
             <div id="playerFields"></div>
-            <div class="field" style="margin-top:12px"><label for="autoLock">Lock calls automatically when the timer
-                    ends?</label><select id="autoLock">
-                    <option value="yes">Yes</option>
-                    <option value="no">No, I will lock manually</option>
+            <div class="field" style="margin-top:12px"><label for="autoLock">Call review timer</label><select
+                    id="autoLock">
+                    <option value="none">No timer, no auto-lock</option>
+                    <option value="timer">Timer, no auto-lock (lock manually)</option>
+                    <option value="auto">Timer + auto-lock calls</option>
                 </select>
                 <p class="help" id="timerHint" style="margin:6px 0 0"></p>
             </div>
@@ -848,6 +873,13 @@
             <details>
                 <summary>⚠ Danger zone</summary>
                 <div class="inner">
+                    <h3>Timer settings</h3>
+                    <div class="field" style="max-width:360px"><label for="timerModeDz">Call review timer</label><select
+                            id="timerModeDz">
+                            <option value="auto">Timer + auto-lock calls</option>
+                            <option value="timer">Timer, no auto-lock (lock manually)</option>
+                            <option value="none">No timer, no auto-lock</option>
+                        </select></div>
                     <h3>Edit player names</h3>
                     <div class="grid" id="renameFields"></div>
                     <button class="btn secondary" id="saveNames">Save names</button>
@@ -869,7 +901,7 @@
             const $ = id => document.getElementById(id);
             const alert = m => toast(m, true); // pop-ups can be blocked; use in-page toast
             const r1 = x => Math.round(x * 10) / 10;
-            let players = [], initialScores = [], rounds = [], totalTricks = 13, minCall = 1, step = 'setup', calls = [], tricks = [];
+            let players = [], initialScores = [], rounds = [], totalTricks = 13, minCall = 1, step = 'setup', calls = [], firstCalls = [], tricks = [];
             const STAGES = ['c1', 'c2', 't1', 't2'], LABELS = ['Calls', 'Review calls', 'Tricks won', 'Review tricks'];
             const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const show = id => $(id).classList.remove('hidden'), hide = id => $(id).classList.add('hidden');
@@ -937,18 +969,23 @@
                 $('roundTitle').textContent = `Round ${rounds.length + 1} — ${c[0]}`;
                 $('roundHelp').textContent = c[1].replace('MIN', minCall).replace('MAX', totalTricks).replace('TOTAL', totalTricks);
                 $('roundAction').textContent = c[2];
+                $('roundAction').className = 'btn primary b-' + step;
                 $('clearRound').classList.toggle('hidden', locked);
                 drawSteps();
-                $('roundFields').innerHTML = players.map((p, i) => `<div class="entry"><strong>${esc(p)}</strong>${isCall ? '' : `<div class="locked"><span>🔒 Call</span><b>${calls[i]}</b></div>`}<label for="entry${i}">${isCall ? 'Call' : 'Tricks won'} (${isCall ? minCall : 0}–${totalTricks})</label><input id="entry${i}" type="number" min="${isCall ? minCall : 0}" max="${totalTricks}" step="1" inputmode="numeric" placeholder="${isCall ? minCall : 0}–${totalTricks}" value="${values[i] ?? ''}"${locked ? ' disabled' : ''}></div>`).join('');
+                $('roundFields').innerHTML = players.map((p, i) => {
+                    const lo = step === 'c2' ? firstCalls[i] : isCall ? minCall : 0;
+                    const v = (values[i] === undefined || values[i] === '') ? lo : values[i];
+                    return `<div class="entry"><strong>${esc(p)}</strong>${isCall ? '' : `<div class="locked"><span>🔒 Call</span><b>${calls[i]}</b></div>`}<label for="entry${i}">${isCall ? 'Call' : 'Tricks won'} (${lo}–${totalTricks})</label><input id="entry${i}" type="number" min="${lo}" max="${totalTricks}" step="1" inputmode="numeric" placeholder="${lo}–${totalTricks}" value="${v}"${locked ? ' disabled' : ''}></div>`;
+                }).join('');
             }
             function startRound() {
-                step = 'c1'; calls = []; tricks = []; render(); hideMessage();
+                step = 'c1'; calls = []; firstCalls = []; tricks = []; render(); hideMessage();
                 $('roundBadge').textContent = `${rounds.length} rounds completed`; save();
             }
             function readInputs() {
-                const lo = (step === 'c1' || step === 'c2') ? minCall : 0, vals = [];
+                const base = (step === 'c1' || step === 'c2') ? minCall : 0, vals = [];
                 for (let i = 0; i < players.length; i++) {
-                    const raw = $('entry' + i).value.trim(), v = Number(raw);
+                    const lo = step === 'c2' ? firstCalls[i] : base, raw = $('entry' + i).value.trim(), v = Number(raw);
                     if (raw === '' || !Number.isInteger(v) || v < lo || v > totalTricks) { message(`Enter a whole number from ${lo} to ${totalTricks} for ${players[i]}.`, true); return null; }
                     vals.push(v);
                 }
@@ -960,7 +997,7 @@
                     const sum = vals.reduce((a, b) => a + b, 0);
                     if (sum !== totalTricks) { message(`Tricks won must add up to ${totalTricks}. Your current total is ${sum}.`, true); return; }
                 }
-                if (step === 'c1') { step = 'c2'; render(vals); message('First entry accepted. Review once more and edit if needed.'); }
+                if (step === 'c1') { firstCalls = vals; step = 'c2'; render(vals); message('First entry accepted. Review once more and edit if needed.'); }
                 else if (step === 'c2') { calls = vals; step = 't1'; render(); message('Calls locked. Now enter tricks won.'); }
                 else if (step === 't1') { step = 't2'; render(vals); message('First entry accepted. Review once more and edit if needed.'); }
                 else if (step === 't2') {
@@ -1031,14 +1068,17 @@
         // Call timer (separate from the game logic above)
         (() => {
             'use strict';
-            const SECONDS = { 2: 150, 3: 120, 4: 100, 5: 90, 6: 90, 7: 90, 8: 60 }; // by number of players
+            const SECONDS = { 2: 90, 3: 70, 4: 60, 5: 55, 6: 55, 7: 55, 8: 40 }; // by number of players
             const PREF = 'callbreak_autolock';
             const $ = id => document.getElementById(id);
             const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
             const inputs = () => [...document.querySelectorAll('#roundFields input')];
-            try { $('autoLock').value = localStorage.getItem(PREF) || 'yes'; } catch (e) { }
-            $('autoLock').addEventListener('change', () => { try { localStorage.setItem(PREF, $('autoLock').value); } catch (e) { } });
-            const hint = () => $('timerHint').textContent = `Review timer for ${$('playerCount').value} players: ${fmt(SECONDS[$('playerCount').value])}`;
+            const modes = ['auto', 'timer', 'none'];
+            const sels = [$('autoLock'), $('timerModeDz')];
+            const mode = () => $('autoLock').value;
+            try { let m = localStorage.getItem(PREF) || 'auto'; if (m === 'yes') m = 'auto'; if (m === 'no') m = 'timer'; if (!modes.includes(m)) m = 'auto'; sels.forEach(x => x.value = m); } catch (e) { }
+            sels.forEach(x => x.addEventListener('change', () => { sels.forEach(o => o.value = x.value); try { localStorage.setItem(PREF, x.value); } catch (e) { } hint(); sync(); }));
+            const hint = () => $('timerHint').textContent = mode() === 'none' ? 'No timer will be shown.' : `Review timer for ${$('playerCount').value} players: ${fmt(SECONDS[$('playerCount').value])}`;
             $('playerCount').addEventListener('change', hint);
             $('changePlayers').addEventListener('click', () => setTimeout(hint));
             hint();
@@ -1046,7 +1086,7 @@
             let id = 0, end = 0, total = 0, first = [];
             function stop() { clearInterval(id); id = 0; $('timer').classList.add('hidden'); }
             function start() {
-                first = inputs().map(x => x.value); // the first accepted calls
+                first = inputs().map(x => x.min); // the first accepted calls (calls cannot go below these)
                 total = SECONDS[first.length] || 180;
                 end = Date.now() + total * 1000;
                 $('timer').classList.remove('hidden', 'low');
@@ -1055,7 +1095,7 @@
             }
             function tick() {
                 const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-                const auto = $('autoLock').value === 'yes';
+                const auto = mode() === 'auto';
                 $('timerClock').textContent = fmt(left);
                 $('timerBar').style.width = (left / total * 100) + '%';
                 $('timer').classList.toggle('low', left <= 15);
@@ -1076,8 +1116,9 @@
             function sync() {
                 const reviewing = !$('roundPanel').classList.contains('hidden') &&
                     [...$('steps').children].findIndex(x => x.classList.contains('active')) === 1;
-                if (reviewing && !id) start();
-                else if (!reviewing && id) stop();
+                const wantTimer = reviewing && mode() !== 'none';
+                if (wantTimer && !id) start();
+                else if (!wantTimer && id) stop();
             }
             const watcher = new MutationObserver(sync);
             watcher.observe($('steps'), { childList: true });
